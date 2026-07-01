@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="canvas:aspect-ratio" content="16:9">
+<title>闫向荣 — UX / AI Designer Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --seed-bg: #0a0a0f;
+  --seed-fg: #f0edf8;
+  --seed-primary: #7660FF;
+  --seed-accent: #AE5EFF;
+  --seed-surface: #12121a;
+  --seed-radius: 12;
+
+  --bg: var(--seed-bg);
+  --surface: var(--seed-surface);
+  --surface-hover: #1a1a2e;
+  --surface-muted: #16161f;
+  --fg: var(--seed-fg);
+  --fg-secondary: #a0a0b8;
+  --fg-tertiary: #6b6b80;
+  --primary: var(--seed-primary);
+  --accent: var(--seed-accent);
+  --border: rgba(118, 96, 255, 0.12);
+  --border-strong: rgba(118, 96, 255, 0.25);
+  --glow: rgba(174, 94, 255, 0.2);
+  --radius: calc(var(--seed-radius) * 1px);
+  --radius-sm: calc(var(--seed-radius) * 0.5px);
+  --radius-lg: calc(var(--seed-radius) * 1.5px);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 180ms var(--ease-out);
+  --transition-medium: 360ms var(--ease-out);
+  --transition-slow: 600ms var(--ease-out);
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(118, 96, 255, 0.3);
+  color: var(--fg);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* ===================== NAVIGATION ===================== */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 20px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background var(--transition-medium), backdrop-filter var(--transition-medium);
+}
+
+.nav.scrolled {
+  background: rgba(10, 10, 15, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-logo .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-tertiary);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: color var(--transition-fast);
+  position: relative;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--fg);
+}
+
+.nav-links a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 1px;
+}
+
+/* ===================== HERO ===================== */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#particle-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 800px;
+  padding: 0 24px;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-tertiary);
+  margin-bottom: 28px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 0.8s var(--ease-out) 0.3s forwards;
+}
+
+.hero-tag .line {
+  width: 24px;
+  height: 1px;
+  background: var(--fg-tertiary);
+}
+
+.hero-name {
+  font-size: clamp(42px, 7vw, 72px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.8s var(--ease-out) 0.5s forwards;
+}
+
+.hero-name .gradient-text {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: clamp(16px, 2.2vw, 20px);
+  font-weight: 400;
+  color: var(--fg-secondary);
+  line-height: 1.5;
+  max-width: 560px;
+  margin: 0 auto 36px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 0.8s var(--ease-out) 0.7s forwards;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: fadeUp 0.8s var(--ease-out) 0.9s forwards;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--glow);
+  background: #8472ff;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--fg-secondary);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.btn-secondary:hover {
+  color: var(--fg);
+  border-color: var(--primary);
+  background: rgba(118, 96, 255, 0.06);
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 0.8s var(--ease-out) 1.2s forwards;
+}
+
+.scroll-indicator span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-tertiary);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--primary), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===================== SECTIONS ===================== */
+.section {
+  padding: 120px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-tertiary);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.section-desc {
+  font-size: 16px;
+  color: var(--fg-secondary);
+  line-height: 1.6;
+  max-width: 600px;
+  margin-bottom: 56px;
+}
+
+/* ===================== ABOUT ===================== */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.about-statement {
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--fg-secondary);
+  margin-bottom: 40px;
+}
+
+.about-statement strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.stat {
+  text-align: center;
+  padding: 24px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-tertiary);
+  letter-spacing: 0.02em;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.timeline-item:last-child {
+  border-bottom: none;
+}
+
+.timeline-date {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-tertiary);
+  min-width: 110px;
+  padding-top: 2px;
+}
+
+.timeline-body h3 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+
+.timeline-body .role {
+  font-size: 14px;
+  color: var(--primary);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.timeline-body p {
+  font-size: 14px;
+  color: var(--fg-secondary);
+  line-height: 1.6;
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  color: var(--fg-secondary);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+/* ===================== PROJECTS ===================== */
+.projects-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.project-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--transition-medium), box-shadow var(--transition-medium), border-color var(--transition-medium);
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.project-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px var(--glow);
+  border-color: var(--border-strong);
+}
+
+.project-card:nth-child(even) {
+  direction: rtl;
+}
+
+.project-card:nth-child(even) > * {
+  direction: ltr;
+}
+
+.project-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.project-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.project-card:hover .project-cover img {
+  transform: scale(1.05);
+}
+
+.project-cover .overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(118, 96, 255, 0.15), rgba(174, 94, 255, 0.08));
+  opacity: 0;
+  transition: opacity var(--transition-medium);
+}
+
+.project-card:hover .project-cover .overlay {
+  opacity: 1;
+}
+
+.project-info {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.project-category {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-tertiary);
+  margin-bottom: 12px;
+}
+
+.project-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.project-subtitle {
+  font-size: 15px;
+  color: var(--primary);
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.project-desc {
+  font-size: 14px;
+  color: var(--fg-secondary);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.project-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.metric {
+  padding: 10px 14px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.metric-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: var(--fg-tertiary);
+  margin-top: 2px;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-top: 20px;
+  transition: gap var(--transition-fast);
+}
+
+.project-card:hover .project-link {
+  gap: 10px;
+}
+
+.project-link svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--transition-fast);
+}
+
+.project-card:hover .project-link svg {
+  transform: translateX(2px);
+}
+
+/* ===================== PROJECT DETAIL OVERLAY ===================== */
+.detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(10, 10, 15, 0.95);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-medium), visibility var(--transition-medium);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.detail-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px;
+  background: rgba(10, 10, 15, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+  padding: 8px 0;
+}
+
+.detail-back:hover {
+  color: var(--fg);
+}
+
+.detail-back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.detail-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.detail-nav-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-tertiary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.detail-nav-btn:hover {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+
+.detail-hero {
+  padding: 80px 40px 48px;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.detail-hero .project-category {
+  margin-bottom: 16px;
+}
+
+.detail-hero .project-title {
+  font-size: clamp(32px, 5vw, 48px);
+  margin-bottom: 12px;
+}
+
+.detail-hero .project-subtitle {
+  font-size: 18px;
+  margin-bottom: 24px;
+}
+
+.detail-hero .project-desc {
+  font-size: 16px;
+  max-width: 680px;
+  margin: 0 auto 32px;
+  line-height: 1.7;
+}
+
+.detail-hero .project-tags {
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.detail-metrics-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.detail-metric {
+  padding: 16px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  min-width: 160px;
+}
+
+.detail-metric .metric-value {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.detail-images {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 40px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.detail-image-wrapper {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.detail-image-wrapper img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ===================== CONTACT ===================== */
+.contact {
+  text-align: center;
+  padding: 120px 40px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.contact .section-label {
+  margin-bottom: 16px;
+}
+
+.contact .section-title {
+  margin-bottom: 24px;
+}
+
+.contact-desc {
+  font-size: 16px;
+  color: var(--fg-secondary);
+  line-height: 1.7;
+  margin-bottom: 40px;
+}
+
+.contact-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.contact-item:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.contact-item svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+/* ===================== FOOTER ===================== */
+.footer {
+  padding: 32px 40px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+.footer p {
+  font-size: 13px;
+  color: var(--fg-tertiary);
+}
+
+/* ===================== REVEAL ANIMATIONS ===================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 900px) {
+  .nav { padding: 16px 24px; }
+  .nav-links { gap: 20px; }
+  .nav-links a { font-size: 12px; }
+  .section { padding: 80px 24px; }
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .project-card { grid-template-columns: 1fr; }
+  .project-card:nth-child(even) { direction: ltr; }
+  .project-cover { aspect-ratio: 16 / 9; }
+  .project-info { padding: 28px; }
+  .project-metrics { grid-template-columns: 1fr 1fr; }
+  .detail-header { padding: 16px 24px; }
+  .detail-hero { padding: 48px 24px 32px; }
+  .detail-images { padding: 0 24px 60px; }
+  .contact { padding: 80px 24px; }
+}
+
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .hero-name { font-size: 36px; }
+  .about-stats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat { padding: 16px 8px; }
+  .stat-value { font-size: 24px; }
+  .project-metrics { grid-template-columns: 1fr; }
+  .contact-links { flex-direction: column; align-items: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #particle-canvas { display: none; }
+  .scroll-indicator { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" data-component="navigation">
+  <a href="#hero" class="nav-logo">
+    <span class="dot"></span>
+    Yan Xiangrong
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about" data-section="about">About</a></li>
+    <li><a href="#projects" data-section="projects">Projects</a></li>
+    <li><a href="#contact" data-section="contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<main>
+<section class="hero" id="hero" data-component="hero">
+  <canvas id="particle-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-tag">
+      <span class="line"></span>
+      UX / AI Designer
+      <span class="line"></span>
+    </div>
+    <h1 class="hero-name">
+      <span class="gradient-text">闫向荣</span><br>
+      Product Design Portfolio
+    </h1>
+    <p class="hero-subtitle">
+      3 years crafting AI-powered B2B experiences at Alibaba DAMO Academy — from embodied intelligence to AIGC video creation
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">
+        View Projects
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+      </a>
+      <a href="#contact" class="btn-secondary">Get in Touch</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- About -->
+<section class="section" id="about" data-component="about">
+  <div class="reveal">
+    <p class="section-label">About</p>
+    <h2 class="section-title">Designing for the Age of AI</h2>
+  </div>
+
+  <div class="about-grid">
+    <div class="reveal reveal-delay-1">
+      <p class="about-statement">
+        I'm a <strong>UX designer</strong> focused on translating complex AI capabilities into intuitive, human-centered experiences. Over the past three years at <strong>Alibaba DAMO Academy</strong>, I've worked across embodied intelligence, AIGC video creation, and enterprise tooling — always at the intersection of <strong>AI technology and user experience</strong>.
+      </p>
+      <p class="about-statement">
+        My approach combines <strong>AI-assisted research</strong>, <strong>Vibe Coding prototyping</strong>, and data-driven iteration to solve design challenges in products where users face high cognitive load, complex workflows, and steep learning curves.
+      </p>
+
+      <div class="about-stats">
+        <div class="stat">
+          <div class="stat-value">3+</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Core Projects</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">8+</div>
+          <div class="stat-label">Universities</div>
+        </div>
+      </div>
+
+      <div class="skill-tags">
+        <span class="chip">UX Strategy</span>
+        <span class="chip">B2B Design</span>
+        <span class="chip">AIGC</span>
+        <span class="chip">Embodied AI</span>
+        <span class="chip">Vibe Coding</span>
+        <span class="chip">Design System</span>
+        <span class="chip">Prototyping</span>
+        <span class="chip">User Research</span>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-date">2025.06 — Now</div>
+          <div class="timeline-body">
+            <h3>阿里巴巴 - 乐云</h3>
+            <p class="role">视觉体验设计师</p>
+            <p>具身智能全链路设计，复杂模型可视化诊断，全链路新手引导体系搭建，品牌Logo与规范设计</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2024.07 — 2025.05</div>
+          <div class="timeline-body">
+            <h3>阿里巴巴 - 寻光</h3>
+            <p class="role">视觉体验设计师</p>
+            <p>AIGC可控生成体验，聚合工作台搭建优化，设计规范/组件库搭建，官网Landing Page设计</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2023.10 — 2024.06</div>
+          <div class="timeline-body">
+            <h3>阿里巴巴 - AIGC设计</h3>
+            <p class="role">体验设计师</p>
+            <p>AIGC模型人工标注平台，AI图像编辑平台，RAG-地点打卡小程序，达摩院青稞成长营H5</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section class="section" id="projects" data-component="projects">
+  <div class="reveal">
+    <p class="section-label">Selected Works</p>
+    <h2 class="section-title">Featured Projects</h2>
+    <p class="section-desc">Three core projects spanning embodied intelligence, AIGC video creation, and brand web design — each tackling complex UX challenges in AI products.</p>
+  </div>
+
+  <div class="projects-grid">
+
+    <!-- Project 1: 乐云 -->
+    <article class="project-card" data-project="leyun" data-component="project-card">
+      <div class="project-cover">
+        <img src="images/cover_page_04.jpg" alt="乐云 RynnBot 具身智能平台" loading="lazy">
+        <div class="overlay"></div>
+      </div>
+      <div class="project-info">
+        <p class="project-category">PC / WEB / EAI — 2025.06 ~ Present</p>
+        <h3 class="project-title">乐云 RynnBot</h3>
+        <p class="project-subtitle">具身智能平台 Embodied AI Platform</p>
+        <p class="project-desc">一站式 Physical AI 开发与应用平台，围绕"能力认知-数据准备-模型训练-部署验证"核心路径，降低开发者的判断成本和流程中断率。</p>
+        <div class="project-tags">
+          <span class="chip">Robot Workflow</span>
+          <span class="chip">Vibe Coding</span>
+          <span class="chip">UX Strategy</span>
+        </div>
+        <div class="project-metrics">
+          <div class="metric">
+            <div class="metric-value">+38.6%</div>
+            <div class="metric-label">全链路任务完成率</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">-21.5%</div>
+            <div class="metric-label">核心步骤跳出率</div>
+          </div>
+        </div>
+        <div class="project-link">
+          View Case Study
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    </article>
+
+    <!-- Project 2: 寻光 AI -->
+    <article class="project-card" data-project="xunguang" data-component="project-card">
+      <div class="project-cover">
+        <img src="images/cover_page_19.jpg" alt="寻光 AI 视频创作平台" loading="lazy">
+        <div class="overlay"></div>
+      </div>
+      <div class="project-info">
+        <p class="project-category">PC / WEB / AIGC — 2024.07 ~ 2025.05</p>
+        <h3 class="project-title">寻光 AI</h3>
+        <p class="project-subtitle">AI视频内容创作平台 Video Creation</p>
+        <p class="project-desc">面向视频创作场景的 AI 工作流平台，整合素材输入、人物控制、口型同步、镜头调度与资产管理，让视频生成从随机尝试转变为可控的商业创作流程。</p>
+        <div class="project-tags">
+          <span class="chip">AIGC</span>
+          <span class="chip">多模态协同</span>
+          <span class="chip">人脸智能控制</span>
+        </div>
+        <div class="project-metrics">
+          <div class="metric">
+            <div class="metric-value">+35.5%</div>
+            <div class="metric-label">首页 CTR 提升</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">+50%</div>
+            <div class="metric-label">专业创作者留存</div>
+          </div>
+        </div>
+        <div class="project-link">
+          View Case Study
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    </article>
+
+    <!-- Project 3: 寻光官网 -->
+    <article class="project-card" data-project="xunguang-web" data-component="project-card">
+      <div class="project-cover">
+        <img src="images/cover_page_29.jpg" alt="寻光 AI 官网设计" loading="lazy">
+        <div class="overlay"></div>
+      </div>
+      <div class="project-info">
+        <p class="project-category">PC / WEB — 2025</p>
+        <h3 class="project-title">寻光 AI 官网</h3>
+        <p class="project-subtitle">品牌官网 Landing Page Design</p>
+        <p class="project-desc">以 AI 视频工作流为核心叙事，打造「品牌认知 → 能力理解 → 场景验证 → 信任建立 → 行动转化」完整链路的专业品牌官网。</p>
+        <div class="project-tags">
+          <span class="chip">Landing Page</span>
+          <span class="chip">Brand Design</span>
+          <span class="chip">Responsive</span>
+        </div>
+        <div class="project-metrics">
+          <div class="metric">
+            <div class="metric-value">+72%</div>
+            <div class="metric-label">操作路径效率</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">+84%</div>
+            <div class="metric-label">核心功能理解率</div>
+          </div>
+        </div>
+        <div class="project-link">
+          View Case Study
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact" id="contact" data-component="contact">
+  <div class="reveal">
+    <p class="section-label">Contact</p>
+    <h2 class="section-title">Let's Build Something Together</h2>
+    <p class="contact-desc">
+      Open to UX design opportunities in AI products, enterprise tools, and creative platforms. If you're building something that needs thoughtful design for complex workflows, I'd love to talk.
+    </p>
+    <div class="contact-links">
+      <a href="mailto:yanxr8920@gmail.com" class="contact-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        yanxr8920@gmail.com
+      </a>
+      <a href="tel:+8613217107585" class="contact-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        132-1710-7585
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer" data-component="footer">
+  <p>2026 Yan Xiangrong — UX / AI Designer — To B &middot; AIGC Tool &middot; Embodied Intelligence &middot; Vibe Coding</p>
+</footer>
+
+<!-- Project Detail Overlay -->
+</main>
+<div class="detail-overlay" id="detail-overlay" data-component="project-detail">
+  <div class="detail-header">
+    <button class="detail-back" id="detail-close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Projects
+    </button>
+    <div class="detail-nav">
+      <button class="detail-nav-btn" id="detail-prev">Previous</button>
+      <button class="detail-nav-btn" id="detail-next">Next</button>
+    </div>
+  </div>
+  <div id="detail-content"></div>
+</div>
+
+<script>
+// ===================== PROJECT DATA =====================
+const projects = {
+  leyun: {
+    category: 'PC / WEB / EAI — 2025.06 ~ Present',
+    title: '乐云 RynnBot',
+    subtitle: '具身智能平台 Embodied AI Platform',
+    description: '乐云 RynnBot 具身智能平台是阿里巴巴达摩院打造的一站式 Physical AI 开发与应用平台，为开发者提供数据管理、模型训练、仿真评测、模型部署、应用开发等全链路能力，助力企业及高校快速实现业务场景落地。围绕"能力认知-数据准备-模型训练-部署验证"核心路径，降低开发者的判断成本和流程中断率。',
+    tags: ['Complex AI Product', 'Robot Workflow', 'Vibe Coding Prototype', 'UX Strategy'],
+    metrics: [
+      { value: '+38.6%', label: '全链路任务完成率' },
+      { value: '-21.5%', label: '核心步骤跳出率下降' },
+      { value: '+34%', label: '新手流程完成率' },
+      { value: '+61%', label: '首次任务配置效率' }
+    ],
+    highlights: [
+      '全链路新手引导体系搭建',
+      '数据资产透明化设计',
+      '模型广场信息架构重构',
+      '部署与智能体体验闭环',
+      'AI辅助用户反馈聚类分析',
+      '多模态数据深度诊断'
+    ],
+    images: [
+      'images/detail_page_05.jpg',
+      'images/detail_page_09.jpg',
+      'images/detail_page_10.jpg',
+      'images/detail_page_11.jpg',
+      'images/detail_page_12.jpg',
+      'images/detail_page_13.jpg',
+      'images/detail_page_14.jpg',
+      'images/detail_page_16.jpg',
+      'images/detail_page_17.jpg'
+    ]
+  },
+  xunguang: {
+    category: 'PC / WEB / AIGC — 2024.07 ~ 2025.05',
+    title: '寻光 AI',
+    subtitle: 'AI视频内容创作平台 Video Creation',
+    description: '寻光 AI 是面向视频创作场景的 AI 工作流平台，基于视觉多模态技术，提供视频、图像、3D 特效等核心能力。面向内容创作者、品牌团队与数字人运营者，整合素材输入、人物控制、口型同步、镜头调度与资产管理，让视频生成从随机尝试转变为可复用、可交付的商业创作流程。',
+    tags: ['AIGC', '可控生成体验', '多模态内容协同', '人脸智能控制'],
+    metrics: [
+      { value: '+35.5%', label: '首页 CTR 提升' },
+      { value: '+30%', label: '高级功能触达率' },
+      { value: '+37%', label: '参数适配准确率' },
+      { value: '+50%', label: '专业创作者留存' }
+    ],
+    highlights: [
+      '聚合式工作台设计',
+      '可控生成工作流',
+      '创作资产管理闭环',
+      '商业化积分体系',
+      'AI辅助设计分析',
+      'Vibe Coding高保真走查'
+    ],
+    images: [
+      'images/detail_page_20.jpg',
+      'images/detail_page_21.jpg',
+      'images/detail_page_22.jpg',
+      'images/detail_page_23.jpg',
+      'images/detail_page_24.jpg',
+      'images/detail_page_25.jpg'
+    ]
+  },
+  'xunguang-web': {
+    category: 'PC / WEB — 2025',
+    title: '寻光 AI 官网',
+    subtitle: '品牌官网 Landing Page Design',
+    description: '以 AI 视频工作流为核心叙事，为寻光 AI 打造兼具品牌识别、产品理解与商业转化能力的官网体验。官网整体采用「品牌认知 → 能力理解 → 场景验证 → 信任建立 → 行动转化」的叙事路径，通过深色科技视觉、霓虹光感与清晰的信息层级，强化寻光 AI 的未来感与专业度。',
+    tags: ['Landing Page', 'Brand Design', 'Responsive', '场景化设计'],
+    metrics: [
+      { value: '+72%', label: '操作路径效率提升' },
+      { value: '+84%', label: '核心功能理解率提升' }
+    ],
+    highlights: [
+      '品牌认知到行动转化的叙事路径',
+      '科技视觉语言统一',
+      '场景化功能展示',
+      '多端适配设计',
+      '可用性测试与页面走查',
+      'AI视频工作流核心叙事'
+    ],
+    images: [
+      'images/detail_page_27.jpg',
+      'images/detail_page_28.jpg',
+      'images/detail_page_29.jpg',
+      'images/detail_page_30.jpg',
+      'images/detail_page_31.jpg'
+    ]
+  }
+};
+
+const projectOrder = ['leyun', 'xunguang', 'xunguang-web'];
+let currentProject = null;
+
+// ===================== PARTICLE SYSTEM =====================
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mouse = { x: null, y: null, radius: 150 };
+let animFrame;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.5 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.opacity = Math.random() * 0.5 + 0.15;
+  }
+
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+
+    if (this.x > canvas.width) this.x = 0;
+    if (this.x < 0) this.x = canvas.width;
+    if (this.y > canvas.height) this.y = 0;
+    if (this.y < 0) this.y = canvas.height;
+
+    if (mouse.x !== null) {
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < mouse.radius) {
+        const force = (mouse.radius - dist) / mouse.radius;
+        this.x -= dx * force * 0.02;
+        this.y -= dy * force * 0.02;
+      }
+    }
+  }
+
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(118, 96, 255, ${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+function initParticles() {
+  particles = [];
+  const count = Math.min(Math.floor((canvas.width * canvas.height) / 12000), 120);
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle());
+  }
+}
+
+function connectParticles() {
+  const maxDist = 140;
+  for (let a = 0; a < particles.length; a++) {
+    for (let b = a + 1; b < particles.length; b++) {
+      const dx = particles[a].x - particles[b].x;
+      const dy = particles[a].y - particles[b].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < maxDist) {
+        const opacity = (1 - dist / maxDist) * 0.15;
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(118, 96, 255, ${opacity})`;
+        ctx.lineWidth = 0.6;
+        ctx.moveTo(particles[a].x, particles[a].y);
+        ctx.lineTo(particles[b].x, particles[b].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  connectParticles();
+  animFrame = requestAnimationFrame(animateParticles);
+}
+
+resizeCanvas();
+initParticles();
+animateParticles();
+
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  initParticles();
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - rect.left;
+  mouse.y = e.clientY - rect.top;
+});
+
+canvas.addEventListener('mouseleave', () => {
+  mouse.x = null;
+  mouse.y = null;
+});
+
+// ===================== NAVIGATION =====================
+const nav = document.querySelector('.nav');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+
+  // Active section detection
+  const sections = document.querySelectorAll('section[id]');
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 120;
+    if (window.scrollY >= top) current = section.getAttribute('id');
+  });
+
+  navLinks.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+  });
+});
+
+// ===================== SCROLL REVEAL =====================
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal, .project-card').forEach(el => {
+  revealObserver.observe(el);
+});
+
+// ===================== PROJECT DETAIL =====================
+const overlay = document.getElementById('detail-overlay');
+const detailContent = document.getElementById('detail-content');
+const closeBtn = document.getElementById('detail-close');
+const prevBtn = document.getElementById('detail-prev');
+const nextBtn = document.getElementById('detail-next');
+
+function openProject(projectId) {
+  currentProject = projectId;
+  const p = projects[projectId];
+  if (!p) return;
+
+  const idx = projectOrder.indexOf(projectId);
+  prevBtn.style.display = idx > 0 ? '' : 'none';
+  nextBtn.style.display = idx < projectOrder.length - 1 ? '' : 'none';
+
+  detailContent.innerHTML = `
+    <div class="detail-hero">
+      <p class="project-category">${p.category}</p>
+      <h2 class="project-title">${p.title}</h2>
+      <p class="project-subtitle">${p.subtitle}</p>
+      <p class="project-desc">${p.description}</p>
+      <div class="project-tags">
+        ${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}
+      </div>
+      <div class="detail-metrics-grid">
+        ${p.metrics.map(m => `
+          <div class="detail-metric">
+            <div class="metric-value">${m.value}</div>
+            <div class="metric-label">${m.label}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="detail-images">
+      ${p.images.map(src => `
+        <div class="detail-image-wrapper">
+          <img src="${src}" alt="${p.title} case study" loading="lazy">
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  overlay.classList.add('active');
+  overlay.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProject() {
+  overlay.classList.remove('active');
+  document.body.style.overflow = '';
+  currentProject = null;
+}
+
+document.querySelectorAll('.project-card').forEach(card => {
+  card.addEventListener('click', () => {
+    openProject(card.dataset.project);
+  });
+});
+
+closeBtn.addEventListener('click', closeProject);
+
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) closeProject();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && overlay.classList.contains('active')) {
+    closeProject();
+  }
+});
+
+prevBtn.addEventListener('click', () => {
+  const idx = projectOrder.indexOf(currentProject);
+  if (idx > 0) openProject(projectOrder[idx - 1]);
+});
+
+nextBtn.addEventListener('click', () => {
+  const idx = projectOrder.indexOf(currentProject);
+  if (idx < projectOrder.length - 1) openProject(projectOrder[idx + 1]);
+});
+</script>
+</body>
+</html>
